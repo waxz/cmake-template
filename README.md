@@ -116,10 +116,11 @@ runs on its own. Add `-DENABLE_SANITIZERS=ON` for ASan + UBSan in Debug (on by d
 cmake -P cmake/build.cmake -- -S demo -B demo/build
 ```
 
-The demo calls `build_external_project()` for fmt, argparse, tinyxml2, nlohmann_json, Eigen3 and
-absl, so these dependencies are downloaded during configuration (Eigen3 and nlohmann_json are
-downloaded as sources only). The others are built into `demo/build/_superbuild/<name>/install`;
-Visual Studio builds Debug and Release variants. `find_package()` locates fmt, argparse and absl.
+The demo calls `build_external_project()` for fmt, argparse, nlohmann_json, Eigen3 and absl, and
+also for tinyxml2 on Linux, so these dependencies are downloaded during configuration (Eigen3 and
+nlohmann_json are downloaded as sources only). The others are built into
+`demo/build/_superbuild/<name>/install`; Visual Studio builds Debug and Release variants.
+`find_package()` locates fmt, argparse and absl.
 To link fmt into `demo_app`, add `-DDEMO_USE_SUPERBUILD=ON`; this option does not control whether
 dependencies are fetched.
 

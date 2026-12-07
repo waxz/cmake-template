@@ -36,11 +36,13 @@ build_external_project(argparse
         CMAKE_ARGS -DARGPARSE_BUILD_TESTS=OFF -DARGPARSE_BUILD_SAMPLES=OFF)
 find_package(argparse CONFIG REQUIRED)
 
-#https://github.com/leethomason/tinyxml2/archive/refs/tags/11.0.0.tar.gz
-build_external_project(tinyxml2
-        URL https://github.com/leethomason/tinyxml2/archive/refs/tags/11.0.0.tar.gz
-        CMAKE_ARGS -DCMAKE_BUILD_TYPE=Release
-)
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    #https://github.com/leethomason/tinyxml2/archive/refs/tags/11.0.0.tar.gz
+    build_external_project(tinyxml2
+            URL https://github.com/leethomason/tinyxml2/archive/refs/tags/11.0.0.tar.gz
+            CMAKE_ARGS -DCMAKE_BUILD_TYPE=Release
+    )
+endif()
 
 #https://github.com/nlohmann/json/releases/download/v3.12.0/json.tar.xz
 build_external_project(nlohmann_json
