@@ -36,7 +36,10 @@ All commands are run from the repository root.
 cmake -P cmake/build.cmake -- -S demo -B demo/build
 ```
 
-This picks the generator, then configures, builds and runs the tests (Release by default).
+This detects a generator, configures and builds the demo in Release, then runs its tests. The demo
+downloads and builds its example dependencies during configuration; the first configure can take a
+while and requires network access. The executable is in `demo/build/bin/` (or
+`demo/build/bin/Release/` with a multi-configuration generator).
 
 ## Use in your project
 
@@ -47,20 +50,22 @@ include the modules you need:
 cmake_minimum_required(VERSION 3.21...4.1)
 project(my_app VERSION 1.0.0 LANGUAGES CXX)
 
-list(APPEND CMAKE_MODULE_PATH ${CMAKE_CURRENT_SOURCE_DIR}/cmake)
+list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 include(common)
 
 add_executable(my_app src/main.cpp)
 target_compile_features(my_app PRIVATE cxx_std_17)
 set_common_flags(my_app)
 set_asan(my_app)
-install_deps(my_app)
+install_deps(my_app) # install the executable and its non-system runtime libraries
 
-include(package)   # optional: cpack / build.cmake --package
+include(package) # optional; place after install() rules to enable CPack
 ```
 
+From the project root, build and test, then install to `install/`:
+
 ```
-cmake -P cmake/build.cmake -- --config Debug --prefix install
+cmake -P cmake/build.cmake -- -S . -B build --config Debug --prefix install
 ```
 
 Use a version range in `cmake_minimum_required` (`3.21...4.1`): it enables newer CMake behavior
@@ -105,14 +110,18 @@ cmake -P cmake/build.cmake -- -S demo -B demo/build --config Debug --prefix demo
 `install_deps()` copies every non-system DLL / `.so` the app needs next to it, so `demo/install`
 runs on its own. Add `-DENABLE_SANITIZERS=ON` for ASan + UBSan in Debug (on by default on Linux).
 
-### Third-party dependency at configure time
+### Third-party dependencies at configure time
 
 ```
-cmake -P cmake/build.cmake -- -S demo -B demo/build -DDEMO_USE_SUPERBUILD=ON
+cmake -P cmake/build.cmake -- -S demo -B demo/build
 ```
 
-`build_external_project(fmt URL ... URL_HASH ...)` downloads and builds {fmt} once into
-`demo/build/_superbuild/fmt/install` (Debug and Release with Visual Studio), then `find_package(fmt)` finds it.
+The demo calls `build_external_project()` for fmt, argparse, tinyxml2, nlohmann_json, Eigen3 and
+absl, so these dependencies are downloaded during configuration (Eigen3 and nlohmann_json are
+downloaded as sources only). The others are built into `demo/build/_superbuild/<name>/install`;
+Visual Studio builds Debug and Release variants. `find_package()` locates fmt, argparse and absl.
+To link fmt into `demo_app`, add `-DDEMO_USE_SUPERBUILD=ON`; this option does not control whether
+dependencies are fetched.
 
 ### Packages
 
