@@ -24,13 +24,46 @@ include(super_build)
 include(GenerateExportHeader)
 
 option(DEMO_USE_SUPERBUILD "Build {fmt} at configure time and use it in the app" OFF)
-if(DEMO_USE_SUPERBUILD)
-    build_external_project(fmt
-            URL https://github.com/fmtlib/fmt/releases/download/11.0.2/fmt-11.0.2.zip
-            URL_HASH SHA256=40fc58bebcf38c759e11a7bd8fdc163507d2423ef5058bba7f26280c5b9c5465
-            CMAKE_ARGS -DFMT_DOC=OFF -DFMT_TEST=OFF)
-    find_package(fmt CONFIG REQUIRED)
-endif()
+
+build_external_project(fmt
+        URL https://github.com/fmtlib/fmt/releases/download/11.0.2/fmt-11.0.2.zip
+        URL_HASH SHA256=40fc58bebcf38c759e11a7bd8fdc163507d2423ef5058bba7f26280c5b9c5465
+        CMAKE_ARGS -DFMT_DOC=OFF -DFMT_TEST=OFF)
+find_package(fmt CONFIG REQUIRED)
+
+build_external_project(argparse
+        URL https://github.com/p-ranav/argparse/archive/refs/tags/v3.2.tar.gz
+        CMAKE_ARGS -DARGPARSE_BUILD_TESTS=OFF -DARGPARSE_BUILD_SAMPLES=OFF)
+find_package(argparse CONFIG REQUIRED)
+
+#https://github.com/leethomason/tinyxml2/archive/refs/tags/11.0.0.tar.gz
+build_external_project(tinyxml2
+        URL https://github.com/leethomason/tinyxml2/archive/refs/tags/11.0.0.tar.gz
+        CMAKE_ARGS -DCMAKE_BUILD_TYPE=Release
+)
+
+#https://github.com/nlohmann/json/releases/download/v3.12.0/json.tar.xz
+build_external_project(nlohmann_json
+        URL https://github.com/nlohmann/json/releases/download/v3.12.0/json.tar.xz
+        SOURCE_ONLY)
+add_library(nlohmann_json INTERFACE)
+target_include_directories(nlohmann_json INTERFACE  ${nlohmann_json_ROOT}/single_include )
+
+
+#https://gitlab.com/libeigen/eigen/-/archive/5.0.1/eigen-5.0.1.tar.gz
+build_external_project(Eigen3
+        URL https://gitlab.com/libeigen/eigen/-/archive/5.0.1/eigen-5.0.1.tar.gz
+        SOURCE_ONLY)
+add_library(Eigen3 INTERFACE)
+target_include_directories(Eigen3 INTERFACE  ${Eigen3_ROOT} )
+
+
+build_external_project(absl
+        URL https://github.com/abseil/abseil-cpp/archive/refs/tags/20260817.0.tar.gz
+        CMAKE_ARGS -DCMAKE_CXX_STANDARD=17 -DABSL_PROPAGATE_CXX_STD=ON -DABSL_BUILD_TESTING=OFF)
+find_package(absl CONFIG REQUIRED)
+
+    
 find_package(Threads REQUIRED)
 
 # Static library
